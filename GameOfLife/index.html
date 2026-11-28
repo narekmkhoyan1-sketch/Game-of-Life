@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="hy">
+   <head>
+       <meta charset="utf-8">
+       <title>GAME OF LIFE</title>
+       <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+       <style>
+           
+           @font-face {
+               font-family: "GHEA Erebuni";
+               src: url("GHEA_Erebuni_Reg.ttf") format("truetype");
+           }
+
+           body {
+               font-family: "GHEA Erebuni", Arial, sans-serif;
+               font-size: 16px;
+               color: #2b2b3a;
+               margin: 0;
+               padding: 20px;
+               background: transparent;
+           }
+
+           #bgVideo {
+               position: fixed;
+               top: 0;
+               left: 0;
+               width: 100%;
+               height: 100%;
+               object-fit: cover;
+               filter: blur(8px);
+               transform: scale(1.04);
+               z-index: -2;
+           }
+
+           body::before {
+               content: "";
+               position: fixed;
+               top: 0;
+               left: 0;
+               width: 100%;
+               height: 100%;
+               background: rgba(235, 245, 245, 0.58);
+               z-index: -1;
+           }
+           b, h1, h3 { font-weight: normal; }
+
+           #app { max-width: 1450px; margin: 0 auto; }
+           #layout {
+               display: grid;
+               grid-template-columns: minmax(0, 1fr);
+               gap: 14px;
+               align-items: start;
+           }
+           #gameColumn { min-width: 0; }
+           #gameArea { min-width: 0; }
+           #layout.questsOpen {
+               grid-template-columns: 300px minmax(0, 1fr);
+           }
+           @media (max-width: 850px) {
+               #layout.questsOpen { grid-template-columns: 240px minmax(0, 1fr); gap: 8px; }
+               #questList.open { padding: 10px; }
+           }
+           @media (max-width: 600px) {
+               #layout.questsOpen { grid-template-columns: 1fr; }
+               #questList.open { max-height: 240px; }
+           }
+
+     
+           #top {
+               display: flex;
+               align-items: center;
+               gap: 12px;
+               margin-bottom: 12px;
+           }
+           h1 { margin: 0; font-size: 30px; flex: 1; }
+           #info, #coins {
+               background: white;
+               padding: 8px 16px;
+               border-radius: 20px;
+               box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+           }
+           #helpBtn {
+               width: 42px;
+               height: 42px;
+               font-size: 22px;
+               border-radius: 50%;
+               background: #5c6bc0;
+               color: white;
+           }
+
+           
+           #guide, .panel {
+               background: white;
+               border-radius: 14px;
+               padding: 12px 18px;
+               margin-bottom: 12px;
+               box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+           }
+           #guide { display: none; line-height: 1.5; }
+           #guide h3 { margin: 4px 0; font-size: 22px; }
+           #guide ul { margin: 6px 0; padding-left: 20px; }
+           .dot {
+               display: inline-block;
+               width: 14px;
+               height: 14px;
+               border-radius: 50%;
+               margin-right: 6px;
+               border: 1px solid #999;
+           }
+           .label { color: #777; margin: 2px 4px; }
+
+     
+           button {
+               font-family: inherit;
+               font-size: 16px;
+               padding: 9px 14px;
+               margin: 4px;
+               border: none;
+               border-radius: 10px;
+               cursor: pointer;
+               box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+               transition: transform 0.1s;
+           }
+           button:hover { transform: translateY(-2px); }
+           button:active { transform: translateY(1px); }
+           .key {
+               display: inline-block;
+               min-width: 20px;
+               padding: 0 5px;
+               margin-right: 8px;
+               border-radius: 6px;
+               background: rgba(255, 255, 255, 0.65);
+               color: black;
+           }
+           .control { background: #eceff1; }
+
+           
+           #questList {
+               display: none;
+               box-sizing: border-box;
+               width: 100%;
+               background: rgba(255, 255, 255, 0.97);
+               border-radius: 14px;
+               padding: 12px 14px;
+               max-height: calc(100vh - 95px);
+               overflow-y: auto;
+               opacity: 0;
+               transform: translateX(-14px);
+               box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+           }
+           #questList.open {
+               display: block;
+               opacity: 1;
+               transform: translateX(0);
+               animation: questSlideIn 0.3s ease both;
+           }
+           @keyframes questSlideIn {
+               from { opacity: 0; transform: translateX(-14px); }
+               to { opacity: 1; transform: translateX(0); }
+           }
+           #questList h3 { margin: 4px 0 12px; font-size: 22px; }
+           .questItem { padding: 9px 0; border-bottom: 1px solid #eee; }
+           .questItem:last-child { border-bottom: none; }
+           .questName { margin-bottom: 4px; }
+           .questRange { width: 100%; accent-color: #43a047; }
+           .questCount { color: #666; font-size: 14px; }
+           
+           #shop {
+               padding-bottom: 10px;
+               margin-bottom: 6px;
+               border-bottom: 2px solid #eee;
+           }
+           #shopInfo { margin-bottom: 4px; color: #666; }
+           #growBtn { background: #ffd54f; margin: 4px 0; }
+           button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+           .questReward { float: right; color: #b8860b; }
+           #toast {
+               position: fixed;
+               left: 50%;
+               bottom: 30px;
+               transform: translateX(-50%);
+               background: #171717;
+               color: white;
+               padding: 12px 22px;
+               border-radius: 20px;
+               box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3);
+               opacity: 0;
+               pointer-events: none;
+               transition: opacity 0.3s;
+               z-index: 10;
+           }
+           #toast.show { opacity: 1; }
+
+           canvas {
+               display: block;
+               margin: 0 auto;
+               max-width: 100%;
+               height: auto !important;
+               border-radius: 14px;
+               box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+           }
+       
+           #siteFooter {
+               margin: 22px auto 0;
+               padding: 18px 16px;
+               background: #171717;
+               color: #f2f2f2;
+               border-radius: 14px;
+               text-align: center;
+               box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+           }
+           #siteFooter .copyright {
+               color: #c5c5c5;
+               font-size: 14px;
+               margin-bottom: 14px;
+           }
+           #siteFooter .footerLinks {
+               display: flex;
+               justify-content: center;
+               align-items: center;
+               flex-wrap: wrap;
+               gap: 12px;
+           }
+           #siteFooter a {
+               display: inline-flex;
+               align-items: center;
+               gap: 7px;
+               color: #f5f5f5;
+               text-decoration: none;
+               font-size: 14px;
+               letter-spacing: 0.5px;
+               transition: color 0.2s ease, transform 0.2s ease;
+           }
+           #siteFooter a:hover {
+               color: #a8a8a8;
+               transform: translateY(-2px);
+           }
+           #siteFooter img {
+               width: 19px;
+               height: 19px;
+               object-fit: contain;
+               filter: grayscale(1) brightness(0) invert(1);
+               transition: opacity 0.2s ease;
+           }
+           #siteFooter a:hover img { opacity: 0.65; }
+           #siteFooter .separator { color: #777; }
+           @media (max-width: 480px) {
+               #siteFooter { padding: 16px 10px; }
+               #siteFooter .footerLinks { gap: 9px; }
+               #siteFooter a { font-size: 12px; gap: 5px; }
+               #siteFooter img { width: 16px; height: 16px; }
+           }
+
+       </style>
+   </head>
+   <body>
+         <video id="bgVideo" autoplay muted loop playsinline>
+            <source src="background.mp4" type="video/mp4">
+         </video>
+
+         <audio id="music" src="Total_Meltdown.mp3" loop></audio>
+
+         <div id="app">
+            <div id="top">
+               <h1>Կյանքի խաղ</h1>
+               <span id="info"></span>
+               <span id="coins"></span>
+               <button id="helpBtn" onclick="toggleGuide()">?</button>
+               <button id="questBtn" onclick="toggleQuests()">🎯</button>
+            </div>
+
+            <div id="guide">
+               <h3>Ինչպես խաղալ</h3>
+               <p>Սա աշխարհ է, որտեղ բոլորն ապրում են ինքնուրույն։ Դու կարող ես նոր արարածներ ավելացնել էկրանի կոճակներով կամ ստեղնաշարով։</p>
+               <b>Ով ով է.</b>
+               <ul>
+                  <li><span class="dot" style="background:gray"></span>Դատարկ վանդակ (մոխրագույն) — ոչինչ, պարզապես հող</li>
+                  <li><span class="dot" style="background:green"></span>Խոտ (Grass), կանաչ — աճում է և բազմանում հարևան դատարկ վանդակներում</li>
+                  <li><span class="dot" style="background:yellow"></span>Խոտակեր (GrassEater), դեղին — ուտում է խոտ, կուշտ լինելու դեպքում բազմանում է, սովից մահանում է</li>
+                  <li><span class="dot" style="background:red"></span>Astro, կարմիր — որսորդ. ուտում է խոտակերներին, էներգիան 70 դառնալիս բազմանում է</li>
+                  <li><span class="dot" style="background:hotpink"></span>Bessie, վարդագույն — որսորդ. ուտում է Astro-ին, էներգիան 60 դառնալիս բազմանում է</li>
+                  <li><span class="dot" style="background:purple"></span>Bubette, մանուշակագույն — այգեպան փերի. անմահ է, շրջում է դաշտում և ամեն 3 կադրը մեկ խոտ է տնկում</li>
+                  <li><span class="dot" style="background:orange"></span>Gordi, նարնջագույն — թագավոր. ուտում է բոլորին, ինքը չի բազմանում, բայց սովածանում է։ Սնունդ ընտրում է այս հերթականությամբ՝ սկզբում Bessie, հետո Astro, հետո խոտակերներ, հետո խոտ։</li>
+               </ul>
+               <b>Ստեղներ.</b>
+               <ul>
+                  <li><b>1 – 6</b> — ավելացնել արարած (թիվը գրված է կոճակի վրա)</li>
+                  <li><b>Բացատ (Space)</b> — դադար / շարունակել</li>
+                  <li><b>+</b> և <b>-</b> — ավելի արագ / ավելի դանդաղ</li>
+               </ul>
+               <b>Քվեստեր 🎯.</b>
+               <ul>
+                  <li>Կատարիր քվեստները և ստացիր մետաղադրամներ 🪙</li>
+                  <li>Մետաղադրամներով կարող ես մեծացնել դաշտը՝ մինչև 16:9 չափը</li>
+               </ul>
+            </div>
+
+            <div id="layout">
+              <div id="questList">
+                 <h3>Քվեստեր 🎯</h3>
+                 <div id="shop">
+                    <div id="shopInfo"></div>
+                    <button id="growBtn" onclick="growField()"></button>
+                 </div>
+                 <div id="questItems"></div>
+              </div>
+              <div id="gameColumn">
+               <div class="panel">
+               <div class="label">Ավելացնել արարած</div>
+               <button style="background:green; color:white" onclick="spawn(1)"><span class="key">1</span>Խոտ</button>
+               <button style="background:yellow" onclick="spawn(2)"><span class="key">2</span>Խոտակեր</button>
+               <button style="background:red; color:white" onclick="spawn(3)"><span class="key">3</span>Astro</button>
+               <button style="background:hotpink" onclick="spawn(4)"><span class="key">4</span>Bessie</button>
+               <button style="background:purple; color:white" onclick="spawn(5)"><span class="key">5</span>Bubette</button>
+               <button style="background:orange" onclick="spawn(6)"><span class="key">6</span>Gordi</button>
+               <div class="label">Կառավարում</div>
+               <button class="control" onclick="togglePause()"><span class="key">Բացատ</span>Դադար</button>
+               <button class="control" onclick="changeSpeed(-2)"><span class="key">-</span>Ավելի դանդաղ</button>
+               <button class="control" onclick="changeSpeed(2)"><span class="key">+</span>Ավելի արագ</button>
+               </div>
+               <div id="gameArea"></div>
+              </div>
+            </div>
+         </div>
+
+         <div id="toast"></div>
+
+         <footer id="siteFooter">
+            <div class="copyright">Բոլոր հեղինակային իրավունքներն ու մեդիաֆայլերը պաշտպանված են TUMO-ի և հեղինակի կողմից։ Ֆայլերի օգտագործումը թույլատրվում է բացառապես Կառլեն Հովհաննիսյանին։</div>
+            <div class="footerLinks">
+               <a href="mailto:narek.mkhoyan1@tumo.org">
+                  <img src="google-gmail-svgrepo-com.svg" alt="">
+                  GMAIL
+               </a>
+               <span class="separator">|</span>
+               <a href="https://github.com/narekmkhoyan1-sketch" target="_blank" rel="noopener noreferrer">
+                  <img src="github-svgrepo-com.svg" alt="">
+                  GITHUB
+               </a>
+               <span class="separator">|</span>
+               <a href="https://www.instagram.com/gotham___1?fqnt=ODk5anZha2hhMzY3" target="_blank" rel="noopener noreferrer">
+                  <img src="instagram-svgrepo-com.svg" alt="">
+                  INSTAGRAM
+               </a>
+            </div>
+         </footer>
+
+         <script src="grass.js"></script>
+         <script src="grassEater.js"></script>
+         <script src="astro.js"></script>
+         <script src="bessie.js"></script>
+         <script src="bubette.js"></script>
+         <script src="gordi.js"></script>
+         <script src="script.js"></script>
+   </body>
+</html>
