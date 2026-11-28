@@ -1,8 +1,8 @@
-class Bubette {
+class Bobette {
     constructor(x, y) {
         this.x = x
         this.y = y
-        this.multiplay = 0
+        this.energy = 30
         this.directions = []
     }
     getNewCoordinates() {
@@ -33,25 +33,32 @@ class Bubette {
         return found
     }
 
-    
-    mul() {
-        this.multiplay++
-        let emptyCells = this.chooseCell(0)
-        let newCell = random(emptyCells)
-        if (newCell && this.multiplay >= 3) {
-            let newX = newCell[0]
-            let newY = newCell[1]
-
-            matrix[newY][newX] = 1
-            let grass = new Grass(newX, newY)
-            grassArr.push(grass)
-            this.multiplay = 0
+    healGroup(arr) {
+        for (let i in arr) {
+            if (Math.abs(arr[i].x - this.x) <= 1 && Math.abs(arr[i].y - this.y) <= 1) {
+                arr[i].energy += 3
+                this.energy -= 1
+            }
         }
     }
-    
+
+    heal() {
+        if (this.energy <= 0) {
+            return
+        }
+        this.healGroup(grassEaterArr)
+        this.healGroup(astroArr)
+        this.healGroup(bessieArr)
+        this.healGroup(gourdyArr)
+        if (this.energy <= 0) {
+            this.die()
+        }
+    }
+
     move() {
         let emptyCells = this.chooseCell(0)
         let newCell = random(emptyCells)
+        this.energy -= 0.5
         if (newCell) {
             let newX = newCell[0]
             let newY = newCell[1]
@@ -61,6 +68,18 @@ class Bubette {
 
             this.x = newX
             this.y = newY
+        }
+        if (this.energy <= 0) {
+            this.die()
+        }
+    }
+    die() {
+        matrix[this.y][this.x] = 0
+        for (let i in bobetteArr) {
+            if (this.x == bobetteArr[i].x && this.y == bobetteArr[i].y) {
+                bobetteArr.splice(i, 1)
+                break;
+            }
         }
     }
 }

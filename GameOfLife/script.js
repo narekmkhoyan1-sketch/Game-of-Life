@@ -1,4 +1,4 @@
-function maxGen(matrixSize, GrassCount, grassEaterCount, astroCount, bessieCount, bubetteCount, gordiCount) {
+function maxGen(matrixSize, GrassCount, grassEaterCount, astroCount, bessieCount, bobetteCount, gourdyCount) {
     let matrix = []
     for (let i = 0; i < matrixSize; i++) {
 
@@ -16,7 +16,6 @@ function maxGen(matrixSize, GrassCount, grassEaterCount, astroCount, bessieCount
             matrix[y][x] = 1
         }
     }
-   
     for (let i = 0; i < grassEaterCount; i++) {
         let x = Math.floor(Math.random() * matrixSize)
         let y = Math.floor(Math.random() * matrixSize)
@@ -26,7 +25,6 @@ function maxGen(matrixSize, GrassCount, grassEaterCount, astroCount, bessieCount
         }
 
     }
-    
     for (let i = 0; i < astroCount; i++) {
         let x = Math.floor(Math.random() * matrixSize)
         let y = Math.floor(Math.random() * matrixSize)
@@ -35,7 +33,6 @@ function maxGen(matrixSize, GrassCount, grassEaterCount, astroCount, bessieCount
             matrix[y][x] = 3
         }
     }
-   
     for (let i = 0; i < bessieCount; i++) {
         let x = Math.floor(Math.random() * matrixSize)
         let y = Math.floor(Math.random() * matrixSize)
@@ -44,8 +41,7 @@ function maxGen(matrixSize, GrassCount, grassEaterCount, astroCount, bessieCount
             matrix[y][x] = 4
         }
     }
-    
-    for (let i = 0; i < bubetteCount; i++) {
+    for (let i = 0; i < bobetteCount; i++) {
         let x = Math.floor(Math.random() * matrixSize)
         let y = Math.floor(Math.random() * matrixSize)
 
@@ -53,8 +49,7 @@ function maxGen(matrixSize, GrassCount, grassEaterCount, astroCount, bessieCount
             matrix[y][x] = 5
         }
     }
-   
-    for (let i = 0; i < gordiCount; i++) {
+    for (let i = 0; i < gourdyCount; i++) {
         let x = Math.floor(Math.random() * matrixSize)
         let y = Math.floor(Math.random() * matrixSize)
 
@@ -71,15 +66,15 @@ let grassArr = []
 let grassEaterArr = []
 let astroArr = []
 let bessieArr = []
-let bubetteArr = []
-let gordiArr = []
+let bobetteArr = []
+let gourdyArr = []
 let speed = 10
 let paused = false
 let coins = 0
 let level = 0
 let sizes = [[20, 20], [26, 21], [32, 23], [38, 24], [43, 26], [48, 27]]
 let prices = [30, 50, 80, 110, 140]
-let gordiEaten = 0
+let gourdyEaten = 0
 let toastTimer = null
 
 function setup() {
@@ -101,11 +96,11 @@ function setup() {
                 let bessie = new Bessie(x, y)
                 bessieArr.push(bessie)
             } else if (matrix[y][x] == 5) {
-                let bubette = new Bubette(x, y)
-                bubetteArr.push(bubette)
+                let bobette = new Bobette(x, y)
+                bobetteArr.push(bobette)
             } else if (matrix[y][x] == 6) {
-                let gordi = new Gordi(x, y)
-                gordiArr.push(gordi)
+                let gourdy = new Gourdy(x, y)
+                gourdyArr.push(gourdy)
             }
 
         }
@@ -155,12 +150,12 @@ function draw() {
     for (let i in bessieArr) {
         bessieArr[i].eat()
     }
-    for (let i in bubetteArr) {
-        bubetteArr[i].move()
-        bubetteArr[i].mul()
+    for (let i in bobetteArr) {
+        bobetteArr[i].move()
+        bobetteArr[i].heal()
     }
-    for (let i in gordiArr) {
-        gordiArr[i].eat()
+    for (let i in gourdyArr) {
+        gourdyArr[i].eat()
     }
     countTime()
 }
@@ -191,9 +186,9 @@ function spawn(type) {
     } else if (type == 4) {
         bessieArr.push(new Bessie(x, y))
     } else if (type == 5) {
-        bubetteArr.push(new Bubette(x, y))
+        bobetteArr.push(new Bobette(x, y))
     } else if (type == 6) {
-        gordiArr.push(new Gordi(x, y))
+        gourdyArr.push(new Gourdy(x, y))
     }
 }
 
@@ -288,7 +283,6 @@ function updateMusic() {
     }
 }
 
-
 function startMusic() {
     document.removeEventListener("mousedown", startMusic)
     document.removeEventListener("keydown", startMusic)
@@ -316,16 +310,15 @@ function filledCells() {
     return count
 }
 
-
 let quests = [
     { text: "Ունեցիր 15 Astro", target: 15, reward: 30, check: function() { return astroArr.length } },
     { text: "Ունեցիր 10 Bessie", target: 10, reward: 40, check: function() { return bessieArr.length } },
     { text: "Ունեցիր 40 խոտակեր", target: 40, reward: 30, check: function() { return grassEaterArr.length } },
-    { text: "Թող խոտը զբաղեցնի դաշտի 45%-ը", target: 45, unit: "%", reward: 40, check: function() { return percent(grassArr.length) } },
-    { text: "Թող դաշտի 75%-ը զբաղված լինի", target: 75, unit: "%", reward: 50, check: function() { return percent(filledCells()) } },
-    { text: "Gordi-ն ուտի 20 արարած", target: 20, reward: 40, check: function() { return gordiEaten } },
+    { text: "Խոտի ծով. խոտը զբաղեցնի դաշտի 45%-ը", target: 45, unit: "%", reward: 40, check: function() { return percent(grassArr.length) } },
+    { text: "Լիքը դաշտ. դաշտի 75%-ը զբաղված լինի", target: 75, unit: "%", reward: 50, check: function() { return percent(filledCells()) } },
+    { text: "Gourdy-ն ուտի 20 արարած", target: 20, reward: 40, check: function() { return gourdyEaten } },
     {
-        text: "Միաժամանակ ունեցիր 120 խոտ, 25 խոտակեր, 8 Astro և 4 Bessie",
+        text: "Էկոհամակարգ. միաժամանակ ունեցիր 120 խոտ, 25 խոտակեր, 8 Astro և 4 Bessie",
         target: 4,
         unit: " պայման",
         reward: 40,
@@ -339,29 +332,29 @@ let quests = [
         }
     },
     {
-        text: "Միաժամանակ ունեցիր 2 Gordi, 6 Bessie և 12 Astro",
+        text: "Գիշատիչների բուրգ. միաժամանակ ունեցիր 2 Gourdy, 6 Bessie և 12 Astro",
         target: 3,
         unit: " պայման",
         reward: 70,
         check: function() {
             let count = 0
-            if (gordiArr.length >= 2) { count++ }
+            if (gourdyArr.length >= 2) { count++ }
             if (bessieArr.length >= 6) { count++ }
             if (astroArr.length >= 12) { count++ }
             return count
         }
     },
     {
-        text: "Թող Gordi-ն ապրի 300 քայլ անընդմեջ",
+        text: "Gourdy-ն ապրի 300 քայլ անընդմեջ",
         target: 300,
         unit: " քայլ",
         reward: 50,
         time: 0,
-        hold: function() { return gordiArr.length >= 1 },
+        hold: function() { return gourdyArr.length >= 1 },
         check: function() { return this.time }
     },
     {
-        text: "Փորձիր պահել 20 խոտակեր, 6 Astro և 3 Bessie 250 քայլ անընդմեջ",
+        text: "Հավասարակշռություն. պահիր 20 խոտակեր, 6 Astro և 3 Bessie 250 քայլ անընդմեջ",
         target: 250,
         unit: " քայլ",
         reward: 60,
@@ -407,7 +400,6 @@ function countTime() {
         }
     }
 }
-
 
 function checkQuests() {
     for (let i in quests) {
@@ -461,7 +453,6 @@ function updateShop() {
         btn.disabled = coins < prices[level]
     }
 }
-
 
 function growField() {
     if (level >= sizes.length - 1 || coins < prices[level]) {

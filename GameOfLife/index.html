@@ -2,7 +2,7 @@
 <html lang="hy">
    <head>
        <meta charset="utf-8">
-       <title>GAME OF LIFE</title>
+       <title>Կյանքի խաղ</title>
        <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
        <style>
            
@@ -279,8 +279,8 @@
                   <li><span class="dot" style="background:yellow"></span>Խոտակեր (GrassEater), դեղին — ուտում է խոտ, կուշտ լինելու դեպքում բազմանում է, սովից մահանում է</li>
                   <li><span class="dot" style="background:red"></span>Astro, կարմիր — որսորդ. ուտում է խոտակերներին, էներգիան 70 դառնալիս բազմանում է</li>
                   <li><span class="dot" style="background:hotpink"></span>Bessie, վարդագույն — որսորդ. ուտում է Astro-ին, էներգիան 60 դառնալիս բազմանում է</li>
-                  <li><span class="dot" style="background:purple"></span>Bubette, մանուշակագույն — այգեպան փերի. անմահ է, շրջում է դաշտում և ամեն 3 կադրը մեկ խոտ է տնկում</li>
-                  <li><span class="dot" style="background:orange"></span>Gordi, նարնջագույն — թագավոր. ուտում է բոլորին, ինքը չի բազմանում, բայց սովածանում է։ Սնունդ ընտրում է այս հերթականությամբ՝ սկզբում Bessie, հետո Astro, հետո խոտակերներ, հետո խոտ։</li>
+                  <li><span class="dot" style="background:purple"></span>Bobette, մանուշակագույն — բուժող փերի. շրջում է դաշտում և էներգիա է տալիս հարևան խոտակերներին, Astro-ին, Bessie-ին ու Gourdy-ին, բայց ինքն էլ հյուծվում և մահանում է</li>
+                  <li><span class="dot" style="background:orange"></span>Gourdy, նարնջագույն — թագավոր. ուտում է բոլորին, ինքը չի բազմանում, բայց սովածանում է։ Սնունդ ընտրում է այս հերթականությամբ՝ սկզբում Bessie, հետո Astro, հետո խոտակերներ, հետո խոտ։</li>
                </ul>
                <b>Ստեղներ.</b>
                <ul>
@@ -311,8 +311,8 @@
                <button style="background:yellow" onclick="spawn(2)"><span class="key">2</span>Խոտակեր</button>
                <button style="background:red; color:white" onclick="spawn(3)"><span class="key">3</span>Astro</button>
                <button style="background:hotpink" onclick="spawn(4)"><span class="key">4</span>Bessie</button>
-               <button style="background:purple; color:white" onclick="spawn(5)"><span class="key">5</span>Bubette</button>
-               <button style="background:orange" onclick="spawn(6)"><span class="key">6</span>Gordi</button>
+               <button style="background:purple; color:white" onclick="spawn(5)"><span class="key">5</span>Bobette</button>
+               <button style="background:orange" onclick="spawn(6)"><span class="key">6</span>Gourdy</button>
                <div class="label">Կառավարում</div>
                <button class="control" onclick="togglePause()"><span class="key">Բացատ</span>Դադար</button>
                <button class="control" onclick="changeSpeed(-2)"><span class="key">-</span>Ավելի դանդաղ</button>
@@ -326,7 +326,7 @@
          <div id="toast"></div>
 
          <footer id="siteFooter">
-            <div class="copyright">Բոլոր հեղինակային իրավունքներն ու մեդիաֆայլերը պաշտպանված են TUMO-ի և հեղինակի կողմից։ Ֆայլերի օգտագործումը թույլատրվում է բացառապես Կառլեն Հովհաննիսյանին։</div>
+            <div class="copyright">Հեղինակային բոլոր իրավունքները պաշտպանված են։</div>
             <div class="footerLinks">
                <a href="mailto:narek.mkhoyan1@tumo.org">
                   <img src="google-gmail-svgrepo-com.svg" alt="">
@@ -349,8 +349,8 @@
          <script src="grassEater.js"></script>
          <script src="astro.js"></script>
          <script src="bessie.js"></script>
-         <script src="bubette.js"></script>
-         <script src="gordi.js"></script>
+         <script src="bobette.js"></script>
+         <script src="gourdy.js"></script>
          <script src="script.js"></script>
    </body>
 </html>

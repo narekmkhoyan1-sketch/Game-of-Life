@@ -1,4 +1,4 @@
-class Gordi {
+class Gourdy {
     constructor(x, y) {
         this.x = x
         this.y = y
@@ -55,7 +55,7 @@ class Gordi {
             let newX = newFood[0]
             let newY = newFood[1]
             if (type != 1) {
-                gordiEaten++
+                gourdyEaten++
             }
             if (type == 4) {
                 this.energy += 8
@@ -117,9 +117,9 @@ class Gordi {
     }
     die() {
         matrix[this.y][this.x] = 0
-        for (let i in gordiArr) {
-            if (this.x == gordiArr[i].x && this.y == gordiArr[i].y) {
-                gordiArr.splice(i, 1)
+        for (let i in gourdyArr) {
+            if (this.x == gourdyArr[i].x && this.y == gourdyArr[i].y) {
+                gourdyArr.splice(i, 1)
                 break;
             }
         }
